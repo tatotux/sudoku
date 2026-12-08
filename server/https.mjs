@@ -1,0 +1,10 @@
+import https from 'node:https';
+import { readFileSync } from 'node:fs';
+import { createApp } from './server.mjs';
+const origin = process.env.APP_ORIGIN;
+const app = createApp({origin, production: true, registrations: process.env.ALLOW_REGISTRATION !== 'false'});
+const server = https.createServer({key: readFileSync(process.env.TLS_KEY), cert: readFileSync(process.env.TLS_CERT)}, app.server.listeners('request')[0]);
+server.listen(Number(process.env.PORT || 4443), process.env.HOST || '127.0.0.1', () => console.log('nueve. → ' + origin));
+const stop = () => server.close(() => { app.db.close(); process.exit(0); });
+process.on('SIGTERM', stop);
+process.on('SIGINT', stop);

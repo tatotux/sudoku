@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f5ef">
+  <meta name="description" content="Your daily pause, one number at a time. Sudoku with four levels, a daily challenge and synced games.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="nueve.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./styles.css">
+  <title>nueve. — Your daily pause</title>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="header">
+    <a class="brand" href="#home" aria-label="nueve, home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>nueve<span class="coral">.</span></a>
+    <nav class="desktop-nav" aria-label="Main navigation"><a href="#home">Play</a><a href="#library">Collection</a><a href="#history">My progress</a></nav>
+    <div class="header-end"><span id="connection" class="connection"><i></i> Your calm moment</span><button class="avatar" data-action="account" aria-label="My account">N</button></div>
+  </header>
+  <main id="main" tabindex="-1"><div class="loading">Getting your next pause ready…</div></main>
+  <nav class="mobile-nav" aria-label="Mobile navigation"></nav>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <dialog id="modal"><div id="modal-content"></div></dialog>
+  <script type="module" src="./js/app.js"></script>
+  <noscript>Turn on JavaScript to play Sudoku and save your games.</noscript>
+</body>
+</html>

@@ -1,0 +1,18 @@
+import { chromium } from '@playwright/test';
+import { mkdir } from 'node:fs/promises';
+await mkdir('artifacts', { recursive: true });
+const browser = await chromium.launch({ headless: true });
+const page = await browser.newPage({ viewport: { width: 1440, height: 1050 } });
+page.on('pageerror', error => console.log('PAGE ERROR:', error.message));
+page.on('console', message => { if (message.type() === 'error') console.log('CONSOLE:', message.text()); });
+await page.goto('http://127.0.0.1:4173');
+await page.getByRole('heading', { name: /A small challenge/ }).waitFor({ timeout: 8000 }).catch(async error => { console.log(await page.locator('body').ariaSnapshot()); await page.screenshot({path:'artifacts/startup-error.png'}); throw error; });
+console.log((await page.locator('body').ariaSnapshot()).slice(0, 5000));
+await page.screenshot({ path: 'artifacts/desktop-home.png', fullPage: true });
+await page.setViewportSize({ width: 390, height: 844 });
+await page.screenshot({ path: 'artifacts/iphone-home.png', fullPage: true });
+await page.getByRole('button', { name: 'Start with easy' }).click();
+await page.getByRole('group', { name: '9 by 9 Sudoku board' }).waitFor();
+console.log((await page.locator('body').ariaSnapshot()).slice(0, 2500));
+await page.screenshot({ path: 'artifacts/iphone-game.png', fullPage: true });
+await browser.close();

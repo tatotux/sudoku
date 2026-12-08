@@ -1,0 +1,28 @@
+# systemd user unit for Node serving HTTPS directly (server/https.mjs).
+# Copy to ~/.config/systemd/user/sudoku.service, adjust the paths and values,
+# then: systemctl --user daemon-reload && systemctl --user enable --now sudoku
+[Unit]
+Description=nueve. Sudoku
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/sudoku
+ExecStart=/usr/bin/env node server/https.mjs
+Environment=NODE_ENV=production
+Environment=HOST=0.0.0.0
+Environment=PORT=4443
+Environment=APP_ORIGIN=https://your-server.local:4443
+Environment=TLS_KEY=/path/to/server.key
+Environment=TLS_CERT=/path/to/server.crt
+Environment=DATABASE_PATH=%h/sudoku/var/nueve.sqlite
+Environment=ALLOW_REGISTRATION=true
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+UMask=0077
+
+[Install]
+WantedBy=default.target
