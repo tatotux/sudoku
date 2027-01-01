@@ -1,3 +1,4 @@
+const localOnly = document.documentElement.hasAttribute("data-browser-only");
 import { LEVELS, DIGITS, PEERS, hint, seededRandom } from './engine.js';
 import { STORAGE_KEY, defaultState, createGame, enterNumber, undo, progress, statistics, localDate, validateState } from './model.js';
 import { icon } from './icons.js';
@@ -39,6 +40,7 @@ function persist(game = null) {
 }
 function updateSaveLabel() { const el = $('#save-label'); if (el) el.textContent = syncMessage; }
 async function api(path, options = {}) {
+  if (localOnly) throw new Error("Unavailable in local mode");
   const response = await fetch(`./api${path}`, { credentials: 'same-origin', ...options, headers: { ...(user ? { 'X-Nueve-User': user.id } : {}), ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...options.headers } });
   const data = await response.json();
   if (!response.ok) throw Object.assign(new Error(data.error || 'Could not complete the request.'), { status: response.status, data });
@@ -168,10 +170,10 @@ function drawBoard() {
   $('#game-progress').value = progress(game);
 }
 function settings() {
-  return `<div class="page-heading"><div><div class="eyebrow">YOUR WAY</div><h1>Your space.</h1><p>A game that fits your pace.</p></div></div><div class="settings-layout"><section class="panel"><h2>Your account</h2>${user ? `<div class="account-card"><div class="avatar">${esc(user.name[0]?.toUpperCase())}</div><div><h3>${esc(user.name)}</h3><p>${esc(user.email)}</p></div></div><p>${authenticated ? 'Your games sync across your devices.' : 'Your progress is saved locally. Sign in to sync.'}</p><div class="row"><button class="btn secondary" data-action="${authenticated ? 'sync' : 'account'}">${authenticated ? 'Sync now' : 'Sign in'} ${icon('cloud')}</button><button class="btn outline" data-action="logout">Sign out</button></div>${authenticated ? '<button class="text-link" data-action="password">Change password</button>' : ''}` : `<p>Save your games to your account and continue on your iPhone, tablet or computer.</p><button class="btn dark" data-action="account">Sign in or create an account ${icon('arrow')}</button><p class="helper">You can also play without an account. Then your games are saved only on this device.</p>`}${user?.role === 'admin' ? '<div class="notice">Admin account · <a href="#admin"><strong>Open admin panel →</strong></a></div>' : ''}</section>
+  return `<div class="page-heading"><div><div class="eyebrow">YOUR WAY</div><h1>Your space.</h1><p>A game that fits your pace.</p></div></div><div class="settings-layout"><section class="panel">${localOnly ? '<h2>On this device</h2><p>Games stay in this browser. Export a backup to move them to another device.</p>' : `<h2>Your account</h2>${user ? `<div class="account-card"><div class="avatar">${esc(user.name[0]?.toUpperCase())}</div><div><h3>${esc(user.name)}</h3><p>${esc(user.email)}</p></div></div><p>${authenticated ? 'Your games sync across your devices.' : 'Your progress is saved locally. Sign in to sync.'}</p><div class="row"><button class="btn secondary" data-action="${authenticated ? 'sync' : 'account'}">${authenticated ? 'Sync now' : 'Sign in'} ${icon('cloud')}</button><button class="btn outline" data-action="logout">Sign out</button></div>${authenticated ? '<button class="text-link" data-action="password">Change password</button>' : ''}` : `<p>Save your games to your account and continue on your iPhone, tablet or computer.</p><button class="btn dark" data-action="account">Sign in or create an account ${icon('arrow')}</button><p class="helper">You can also play without an account. Then your games are saved only on this device.</p>`}${user?.role === 'admin' ? '<div class="notice">Admin account · <a href="#admin"><strong>Open admin panel →</strong></a></div>' : ''}`}</section>
   <section class="panel"><h2>While you play</h2>${[['checkMistakes', 'Show mistakes', 'Highlights numbers that do not match the solution.'], ['highlightPeers', 'Follow the cell', 'Highlights its row, column and box.'], ['vibration', 'Haptic feedback', 'A soft vibration when you type, if your device supports it.']].map(([key, title, desc]) => `<label class="setting-row"><span><strong>${title}</strong><p>${desc}</p></span><input type="checkbox" class="switch" data-setting="${key}" ${state.settings[key] ? 'checked' : ''} aria-label="${title}"></label>`).join('')}</section>
   <section class="panel"><h2>A copy, for peace of mind.</h2><p>Export your full history or restore a backup. Importing keeps your current games.</p><div class="row"><button class="btn secondary" data-action="export">Export ${icon('download')}</button><label class="btn outline" for="backup-file">Import ${icon('upload')}</label><input id="backup-file" type="file" accept="application/json,.json" hidden></div><p class="helper">The backup holds your games, not your password. Keep it somewhere you can find it.</p>${storageBlocked ? '<button class="btn outline" data-action="raw-export">Download raw data</button>' : ''}</section>
-  <section class="panel"><h2>Always one tap away.</h2><p>Add nueve. to your home screen and play full screen, even offline.</p><button class="btn secondary" data-action="install">Install on my device ${icon('plus')}</button><p class="helper">The app keeps downloaded puzzles. You need a connection to publish or sync.</p></section></div>`;
+  <section class="panel"><h2>Always one tap away.</h2><p>Add nueve. to your home screen and play full screen, even offline.</p><button class="btn secondary" data-action="install">Install on my device ${icon('plus')}</button><p class="helper">The app keeps downloaded puzzles. Keep a backup before clearing site data.</p></section></div>`;
 }
 function admin() {
   if (user?.role !== 'admin' || !authenticated) return `<div class="empty">${icon('lock')}<h2>The nueve. workshop</h2><p>Sign in with an admin account to upload and publish puzzles for everyone.</p><button class="btn" data-action="account">Sign in</button></div>`;
@@ -181,6 +183,7 @@ function admin() {
 }
 function render() {
   const routes = { home, library, history, settings, game: gamePage, admin };
+  if (localOnly && view === 'admin') view = 'settings';
   if (view === 'game' && !current()) view = 'home';
   $('#main').classList.toggle('game-page', view === 'game');
   document.body.classList.toggle('playing', view === 'game');
@@ -234,10 +237,12 @@ function tick() {
   lastTick = now;
 }
 function showAccount(register = false) {
+  if (localOnly) { setView("settings"); return; }
   if (user && authenticated) { setView('settings'); return; }
   modal(register ? 'Your next start.' : 'Good to see you.', `<p>${register ? 'Create your account and take your games with you.' : 'Sign in to pick up where you left off.'}</p><form id="auth-form" data-register="${register}">${register ? '<label class="form-field">Your name<input name="name" autocomplete="given-name" maxlength="40" required></label>' : ''}<label class="form-field">Email<input name="email" type="email" autocomplete="email" required value="${esc(user?.email || '')}"></label><label class="form-field">Password<input name="password" type="password" autocomplete="${register ? 'new-password' : 'current-password'}" minlength="12" maxlength="256" required></label>${register ? '<p class="helper">At least 12 characters. A phrase you can remember works well.</p>' : ''}${!user && state.games.length ? '<label class="inline-check"><input name="importGuest" type="checkbox" checked>Also save my guest games to this account.</label>' : ''}<p class="form-error" id="auth-error" role="alert"></p><button class="btn dark wide">${register ? 'Create my account' : 'Sign in'} ${icon('arrow')}</button></form><button class="text-link" data-action="${register ? 'login' : 'register'}">${register ? 'I already have an account' : 'First time? Create your account'}</button>${!register ? '<p class="helper">Forgot your password? Ask the admin to reset it.</p>' : ''}`);
 }
 async function refreshCatalog() {
+  if (localOnly) { catalog = bundled; return; }
   try { const result = await api('/puzzles'); catalog = result.puzzles; try { localStorage.setItem('nueve.catalog', JSON.stringify(catalog)); } catch {} }
   catch { catalog = readJSON('nueve.catalog', bundled); }
 }
@@ -396,7 +401,7 @@ async function reconnect() {
   await sync();
   if (view !== 'game') render();
 }
-window.addEventListener('online', () => { toast('Back online. Syncing your progress…'); reconnect(); });
+window.addEventListener('online', () => { toast('Back online.'); reconnect(); });
 window.addEventListener('offline', () => { offline = true; toast('Offline. Keep playing: we will save your progress here.'); });
 window.addEventListener('storage', event => {
   if (event.key === stateKey && event.newValue) {
@@ -409,9 +414,9 @@ setInterval(() => sync(), 30000);
 async function boot() {
   try {
     bundled = (await (await fetch('./data/puzzles.json')).json()).puzzles;
-    useAccount(readJSON('nueve.identity', null));
+    useAccount(localOnly ? null : readJSON('nueve.identity', null));
     await refreshCatalog();
-    try {
+    if (!localOnly) try {
       const session = await api('/auth/me');
       if (session.user) { if (user?.id !== session.user.id) useAccount(session.user); else user = session.user; authenticated = true; }
     } catch {}

@@ -183,3 +183,10 @@ npm run build
 Created by Eduardo Uribe ([@tatotux](https://github.com/tatotux)). Released under the [MIT License](LICENSE).
 
 If you fork it or ship something based on it, please keep the copyright notice and add a link back to https://github.com/tatotux/sudoku.
+
+## Cloudflare Pages
+
+Use Node 24, build command `npm run pages` and output directory `dist`.
+This build runs entirely in the browser. Saves are local to this device.
+Use export to keep backups. Server-only operations require a separate
+self-hosted installation. Never publish the repository root or a data folder.
