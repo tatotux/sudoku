@@ -1,0 +1,41 @@
+name: Propose a Node 24 LTS update
+on:
+  schedule:
+    - cron: '17 13 * * 1'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: node-refresh
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository_owner == 'tatotux' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.actor == 'tatotux')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -B .github/test_node_refresh.py
+      - id: release
+        run: python3 .github/node_refresh.py verify
+  propose:
+    needs: verify
+    if: needs.verify.outputs.version != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Create a proposal branch and print the PR link
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: python3 .github/node_refresh.py propose
