@@ -2,6 +2,8 @@
 
 nueve. ("nine" in Spanish) is a calm Sudoku game for the phone. It installs as a PWA, works offline after the first load, and syncs your games across devices when you sign in. An admin panel lets you generate, import and publish new puzzles for everyone.
 
+The browser and self-hosted editions open in Spanish for Spanish language browsers and English otherwise. Use **Español** or **English** to save a preference on this device. A link with `?lang=es` or `?lang=en` temporarily overrides it.
+
 The whole thing runs on Node.js 24 with zero runtime dependencies: the built-in HTTP server, `node:sqlite` for storage and plain ES modules in the browser. No framework, no bundler.
 
 ![nueve. home screen](docs/screenshot.png)

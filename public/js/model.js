@@ -1,3 +1,4 @@
+import { t } from "./i18n.js";
 import { parseGrid, PEERS, validatePuzzle, LEVELS } from './engine.js';
 export const STORAGE_KEY = 'nueve.state.v1';
 export const defaultState = () => ({ version: 1, games: [], currentId: null, customPuzzles: [], settings: { checkMistakes: true, highlightPeers: true, vibration: false }, revision: 0 });
@@ -64,16 +65,16 @@ function digits(array, length = 81) { return Array.isArray(array) && array.lengt
 function cleanSettings(raw = {}) { return { checkMistakes: raw.checkMistakes !== false, highlightPeers: raw.highlightPeers !== false, vibration: raw.vibration === true }; }
 function checkNotes(notes) { return Array.isArray(notes) && notes.length === 81 && notes.every(ns => Array.isArray(ns) && ns.length <= 9 && new Set(ns).size === ns.length && ns.every(n => Number.isInteger(n) && n >= 1 && n <= 9)); }
 export function validateState(raw, { full = true } = {}) {
-  if (!raw || raw.version !== 1 || !Array.isArray(raw.games) || !Array.isArray(raw.customPuzzles) || raw.games.length > 1000 || raw.customPuzzles.length > 2000) throw new Error('The backup format is not supported.');
+  if (!raw || raw.version !== 1 || !Array.isArray(raw.games) || !Array.isArray(raw.customPuzzles) || raw.games.length > 1000 || raw.customPuzzles.length > 2000) throw new Error(t("The backup format is not supported."));
   const validated = new Map();
   function puzzle(p) {
-    if (!p || typeof p.puzzle !== 'string') throw new Error('Invalid puzzle in the backup.');
+    if (!p || typeof p.puzzle !== 'string') throw new Error(t("Invalid puzzle in the backup."));
     if (validated.has(p.puzzle)) return validated.get(p.puzzle);
     let result;
     if (full) result = validatePuzzle(p);
     else {
       parseGrid(p.puzzle); parseGrid(p.solution);
-      if (!LEVELS[p.difficulty] || typeof p.id !== 'string' || typeof p.title !== 'string') throw new Error('Invalid saved puzzle.');
+      if (!LEVELS[p.difficulty] || typeof p.id !== 'string' || typeof p.title !== 'string') throw new Error(t("Invalid saved puzzle."));
       result = { ...p };
     }
     validated.set(p.puzzle, result);
@@ -85,13 +86,13 @@ export function validateState(raw, { full = true } = {}) {
   const ids = new Set();
   state.games = raw.games.map(g => {
     const p = puzzle(g.puzzle);
-    if (typeof g.id !== 'string' || !/^[\w-]{1,80}$/.test(g.id) || ids.has(g.id) || !digits(g.board) || !checkNotes(g.notes) || !['active', 'won'].includes(g.status)) throw new Error('Invalid game in the backup.');
+    if (typeof g.id !== 'string' || !/^[\w-]{1,80}$/.test(g.id) || ids.has(g.id) || !digits(g.board) || !checkNotes(g.notes) || !['active', 'won'].includes(g.status)) throw new Error(t("Invalid game in the backup."));
     ids.add(g.id);
-    for (const key of ['elapsed', 'mistakes', 'hints']) if (!Number.isFinite(g[key]) || g[key] < 0 || g[key] > 1e9) throw new Error('Invalid counters.');
-    for (const key of ['createdAt', 'updatedAt']) if (!Number.isFinite(Date.parse(g[key]))) throw new Error('Invalid date.');
+    for (const key of ['elapsed', 'mistakes', 'hints']) if (!Number.isFinite(g[key]) || g[key] < 0 || g[key] > 1e9) throw new Error(t("Invalid counters."));
+    for (const key of ['createdAt', 'updatedAt']) if (!Number.isFinite(Date.parse(g[key]))) throw new Error(t("Invalid date."));
     const givens = parseGrid(p.puzzle);
     const consistent = board => digits(board) && givens.every((n, i) => !n || n === board[i]);
-    if (!consistent(g.board) || (g.status === 'won' && (g.board.join('') !== p.solution || !Number.isFinite(Date.parse(g.completedAt))))) throw new Error('The game does not match the puzzle.');
+    if (!consistent(g.board) || (g.status === 'won' && (g.board.join('') !== p.solution || !Number.isFinite(Date.parse(g.completedAt))))) throw new Error(t("The game does not match the puzzle."));
     const history = items => Array.isArray(items) ? items.slice(-150).filter(s => s && consistent(s.board) && checkNotes(s.notes)).map(s => ({ board: [...s.board], notes: s.notes.map(n => [...n]) })) : [];
     return { id: g.id, puzzle: p, board: [...g.board], notes: g.notes.map(n => [...n]), undo: history(g.undo), redo: history(g.redo), elapsed: g.elapsed, hints: g.hints, mistakes: g.mistakes, status: g.status,
       createdAt: g.createdAt, updatedAt: g.updatedAt, completedAt: g.status === 'won' ? g.completedAt : null,

@@ -19,5 +19,5 @@ async function collect(url) {
 const hash = createHash('sha256');
 for (const content of await collect(output)) hash.update(content);
 const sw = new URL('sw.js', output);
-await writeFile(sw, (await readFile(sw, 'utf8')).replace('nueve-dev-v1', `nueve-${hash.digest('hex').slice(0, 12)}`));
+await writeFile(sw, (await readFile(sw, 'utf8')).replace('nueve-dev-v2', `nueve-${hash.digest('hex').slice(0, 12)}`));
 console.log('Static PWA ready in dist/ (content-versioned cache).');

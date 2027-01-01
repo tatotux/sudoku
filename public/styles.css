@@ -11,3 +11,6 @@
 
 .skip-link{top:10px;width:1px;height:1px;padding:0;clip-path:inset(50%);overflow:hidden;white-space:nowrap}.skip-link:focus{width:auto;height:auto;padding:12px;clip-path:none}
 @media(max-width:600px){.playing .mobile-nav{display:none}.playing main{padding-bottom:calc(32px + env(safe-area-inset-bottom))}}
+
+#language{font:600 13px/1 system-ui,sans-serif;border:1px solid var(--line);border-radius:22px;min-height:40px;padding:0 13px;background:var(--paper);color:var(--ink)}
+@media(max-width:760px){.header-end{gap:8px}#language{padding:0 9px}}
