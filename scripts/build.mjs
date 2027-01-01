@@ -3,6 +3,10 @@ import { createHash } from 'node:crypto';
 const root = new URL('../', import.meta.url), output = new URL('dist/', root);
 await rm(output, { recursive: true, force: true });
 await cp(new URL('public/', root), output, { recursive: true });
+if (process.argv.includes('--pages')) {
+  const html = new URL('index.html',output);
+  await writeFile(html,(await readFile(html,'utf8')).replace('<html ', '<html data-browser-only ').replace('My account','My space').replace('synced games','local saves'));
+}
 async function collect(url) {
   const entries = await readdir(url, { withFileTypes: true });
   const result = [];

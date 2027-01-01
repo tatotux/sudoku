@@ -1,7 +1,7 @@
 {
   "name": "nueve-sudoku",
   "version": "1.0.0",
-  "description": "nueve. \u2014 offline Sudoku PWA with accounts, sync and an admin panel. Node.js 24, zero runtime dependencies.",
+  "description": "nueve. — offline Sudoku PWA with accounts, sync and an admin panel. Node.js 24, zero runtime dependencies.",
   "license": "MIT",
   "author": "Eduardo Uribe (https://github.com/tatotux)",
   "homepage": "https://github.com/tatotux/sudoku#readme",
@@ -30,7 +30,8 @@
     "admin:create": "node --env-file-if-exists=.env scripts/account.mjs",
     "account:reset": "node --env-file-if-exists=.env scripts/account.mjs --reset",
     "test:e2e": "playwright test",
-    "db:backup": "node --env-file-if-exists=.env scripts/backup.mjs"
+    "db:backup": "node --env-file-if-exists=.env scripts/backup.mjs",
+    "pages": "node scripts/build.mjs --pages"
   },
   "engines": {
     "node": ">=24"
